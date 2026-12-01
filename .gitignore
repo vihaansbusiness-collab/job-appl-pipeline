@@ -1,0 +1,14 @@
+# personal data - never commit
+profile.json
+.env
+*.env
+
+# generated files
+output/
+*.pdf
+*.xlsx
+
+# python / OS
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,16 @@
+{
+  "first": "Jane",
+  "last": "Doe",
+  "name": "Jane Doe",
+  "resume_email": "jane.doe@example.com",
+  "application_email": "jane.applications@example.com",
+  "phone": "555-555-0100",
+  "address": "123 Main St",
+  "city": "Athens",
+  "state": "Georgia",
+  "state_abbr": "GA",
+  "zip": "30601",
+  "linkedin": "https://www.linkedin.com/in/janedoe/",
+  "current_company": "Example Co",
+  "ai_training_email": "jane.doe.work@example.com"
+}
