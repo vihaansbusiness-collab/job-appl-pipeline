@@ -5,7 +5,7 @@ import sys
 from pipeline.config import output_dir
 from pipeline.resume import retail as R
 from pipeline.variants import front_desk_oct as J
-R.OUTDIR = output_dir("front_desk_oct28")
+BATCH = "front_desk_oct28"
 
 FS, FW, FT, MEDICAL_SELF, OTHER = J.FS, J.FW, J.FT, J.MEDICAL_SELF, J.OTHER
 
@@ -89,10 +89,23 @@ JOBS = {
                 ("Payments", "Collected and tracked client payments for two $500 website builds.")]}),
 }
 
-if __name__ == "__main__":
-    only = {int(a) for a in sys.argv[1:]}
+def build_all(only=None):
+    """Render every job in JOBS (or just the numbers in `only`). Returns the file paths.
+
+    The output folder is set here rather than at import time: the template module is
+    shared between batches, so an import-time setting would be overwritten by whichever
+    batch was imported last.
+    """
+    R.OUTDIR = output_dir(BATCH)
+    paths = []
     for n, v in JOBS.items():
         if only and n not in only:
             continue
         R.build([], f"{n}.pdf", v["skills_work"], v["skills_tech"], v["skills_other"],
                 v.get("exp"), v.get("summary", R.DEFAULT_SUMMARY))
+        paths.append(R.OUTDIR + f"{n}.pdf")
+    return paths
+
+
+if __name__ == "__main__":
+    build_all({int(a) for a in sys.argv[1:]} or None)

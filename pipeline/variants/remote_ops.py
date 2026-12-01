@@ -4,7 +4,7 @@ import sys
 from pipeline.config import output_dir
 from pipeline.variants import remote_tech as C
 B = C.B
-B.OUTDIR = output_dir("remote_ops")
+BATCH = "remote_ops"
 S, WALMART, GTM_SYS = C.S, C.WALMART, C.GTM_SYS
 EXP_SUPPORT, EXP_OPS, EXP_GTM = C.EXP_SUPPORT, C.EXP_OPS, C.EXP_GTM
 
@@ -190,11 +190,24 @@ JOBS = {
              "travel.")]),
 }
 
-if __name__ == "__main__":
-    only = {int(a) for a in sys.argv[1:]}
+def build_all(only=None):
+    """Render every job in JOBS (or just the numbers in `only`). Returns the file paths.
+
+    The output folder is set here rather than at import time: the template module is
+    shared between batches, so an import-time setting would be overwritten by whichever
+    batch was imported last.
+    """
+    B.OUTDIR = output_dir(BATCH)
+    paths = []
     for n, v in JOBS.items():
         if only and n not in only:
             continue
         B.build(f"{n}.pdf", v["summary"], v["systems"], v["skills"],
                 v.get("systems_title", "TECHNICAL PROJECTS"), v.get("exp"),
                 v.get("pre_exp"), v.get("post_exp"))
+        paths.append(B.OUTDIR + f"{n}.pdf")
+    return paths
+
+
+if __name__ == "__main__":
+    build_all({int(a) for a in sys.argv[1:]} or None)

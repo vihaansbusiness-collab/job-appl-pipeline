@@ -9,7 +9,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 from pipeline.config import PROFILE, contact_line, output_dir
 
-OUTDIR = output_dir("retail")
+OUTDIR = None  # set by whoever renders (build_all or a variants module)
 DARK = HexColor("#000000")
 styles = getSampleStyleSheet()
 
@@ -317,7 +317,19 @@ SUMMARIES = {
         "organized - and I bring that same care to every guest at the front desk."),
 }
 
+def build_all(only=None):
+    """Render the generic retail variants into output/retail/. Returns the file paths."""
+    global OUTDIR
+    OUTDIR = output_dir("retail")
+    paths = []
+    for out_path, v in VARIANTS.items():
+        if only and out_path not in only:
+            continue
+        build([], out_path, v["skills_work"], v["skills_tech"], v["skills_other"], v.get("exp"),
+              SUMMARIES.get(out_path, DEFAULT_SUMMARY))
+        paths.append(OUTDIR + out_path)
+    return paths
+
+
 if __name__ == "__main__":
-  for out_path, v in VARIANTS.items():
-    build([], out_path, v["skills_work"], v["skills_tech"], v["skills_other"], v.get("exp"),
-          SUMMARIES.get(out_path, DEFAULT_SUMMARY))
+    build_all()

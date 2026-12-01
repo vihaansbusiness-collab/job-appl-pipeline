@@ -78,6 +78,20 @@ python -m pipeline.automation.find_jobs triage
 python -m pipeline.automation.inbox --account 5 --since 2026/11/28
 ```
 
+## Running tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The suite renders every batch into a temporary folder and checks each resume is one
+page and uses the profile header, checks batches that share a template don't write into
+each other's folders, and covers the triage rules (`tests/test_triage.py`) with real
+wording from postings: required vs. preferred, "0-2 years", "6 months - 2 years",
+"no bachelor's required", location limits, commission-only. Tests always run against
+`profile.example.json`, never your real profile.
+
 ## Design notes
 
 - **Content separate from layout.** Templates own layout only; variants supply text.

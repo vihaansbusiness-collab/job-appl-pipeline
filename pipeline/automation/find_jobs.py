@@ -61,26 +61,55 @@ def details(jobs_path, out):
         print(jid, str(done[jid]["title"])[:70], buttons[:1], flush=True)
 
 
+_YEARS = re.compile(
+    r"(?:(\d+)\s*months?\s*(?:-|–|to)\s*)?"          # optional "6 months - " lower bound
+    r"(\d+)(?:\s*(?:-|–|to)\s*(\d+))?\+?\s*years?"    # "2 years", "1-2 years", "3+ years"
+    r"\s+(?:of\s+)?(?:[\w&/-]+\s+){0,4}?experience", re.I)
+_SOFT = re.compile(r"prefer|plus|bonus|ideal|nice to have|not required|a must not|helpful", re.I)
+_ABOUT_US = re.compile(r"\b(we|our|us|company|founded|since|for over|for more than)\b", re.I)
+_US = r"(?:the\s+)?(?:united states|u\.?s\.?a?\.?|usa)\b"
+
+
 def flags(text):
-    """Requirements that rule a job out for this candidate (no degree yet, <1 yr formal experience)."""
+    """Hard requirements that rule a job out for this candidate.
+
+    Returns a list of labels; an empty list means nothing disqualifying was found.
+    Soft wording ("preferred", "a plus", "or equivalent experience") is not a flag.
+    """
     f = []
     low = text.lower()
-    m = re.search(r"bachelor'?s?[^.\n]{0,80}", text, re.I)
-    if m and not re.search(r"prefer|plus|or equivalent|not required|nice to have|bonus",
-                           m.group(0) + text[m.end():m.end() + 60], re.I):
+
+    for m in re.finditer(r"bachelor[’']?s?\b[^.\n]{0,80}", text, re.I):
+        before = text[max(0, m.start() - 25):m.start()].lower()
+        after = m.group(0) + text[m.end():m.end() + 60]
+        if re.search(r"\bno\b|without|not need", before):
+            continue  # "No bachelor's degree required"
+        if re.search(r"prefer|plus|or equivalent|or related experience|not required|nice to have|bonus", after, re.I):
+            continue
         f.append("BACHELORS")
-    for m in re.finditer(r"(\d)\+?\s*(?:-|–|to)?\s*\d*\s*\+?\s*years?", text):
-        ctx = text[max(0, m.start() - 60):m.end() + 60]
-        if int(m.group(1)) >= 1 and "experience" in ctx.lower() and not re.search(r"prefer|plus|bonus|ideal|nice", ctx, re.I):
-            f.append("YEARS:" + m.group(0))
-            break
-    if re.search(r"must (reside|live|be located|be based) in(?! the (united states|us|u\.s))", low):
+        break
+
+    for m in _YEARS.finditer(text):
+        months, low_n = m.group(1), int(m.group(2))
+        if months is not None or low_n < 1:
+            continue  # "6 months - 2 years", "0-2 years"
+        before = text[max(0, m.start() - 40):m.start()]
+        after = text[m.end():m.end() + 60]
+        if _ABOUT_US.search(before):
+            continue  # "for over 30 years of experience serving clients"
+        if _SOFT.search(before[-20:] + m.group(0) + after):
+            continue
+        f.append("YEARS:" + re.match(r".*?years?", m.group(0), re.I).group(0))
+        break
+
+    m = re.search(r"must (?:reside|live|be located|be based)\s+(in|within)\s+(.{0,40})", low)
+    if m and not (m.group(1) == "in" and re.match(_US, m.group(2))):
         f.append("LOCATION")
-    if re.search(r"clearance|licensed|license required|series [67]", low):
+    if re.search(r"clearance|licensed|license required|series [67]\b", low):
         f.append("LICENSE")
-    if re.search(r"commission[- ]only|100% commission|1099", low):
+    if re.search(r"commission[- ]only|100% commission|no base (?:salary|pay)|success[- ]fee only", low):
         f.append("COMMISSION_ONLY")
-    if re.search(r"four-year|4-year college", low):
+    if re.search(r"(?:four|4)[- ]year (?:colleges?|universit(?:y|ies)|institutions?|degree program)", low):
         f.append("FOUR_YEAR_SCHOOL")
     return f
 

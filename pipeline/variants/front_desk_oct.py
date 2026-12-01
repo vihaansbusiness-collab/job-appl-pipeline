@@ -3,7 +3,7 @@ Reuses the template and bullets from retail resumes/build_retail_resume.py."""
 import sys
 from pipeline.config import output_dir
 from pipeline.resume import retail as R
-R.OUTDIR = output_dir("front_desk_oct")
+BATCH = "front_desk_oct"
 
 FS, FW, FT = R.FRONT_SELF, R.FRONT_WALMART, R.FRONT_TUTOR
 OTHER = "Reliable and punctual; available full-time; valid driver's license and reliable vehicle."
@@ -364,10 +364,23 @@ JOBS = {
          "tutor": None}),
 }
 
-if __name__ == "__main__":
-    only = {int(a) for a in sys.argv[1:]}
+def build_all(only=None):
+    """Render every job in JOBS (or just the numbers in `only`). Returns the file paths.
+
+    The output folder is set here rather than at import time: the template module is
+    shared between batches, so an import-time setting would be overwritten by whichever
+    batch was imported last.
+    """
+    R.OUTDIR = output_dir(BATCH)
+    paths = []
     for n, v in JOBS.items():
         if only and n not in only:
             continue
         R.build([], f"{n}.pdf", v["skills_work"], v["skills_tech"], v["skills_other"],
                 v.get("exp"), v.get("summary", R.DEFAULT_SUMMARY))
+        paths.append(R.OUTDIR + f"{n}.pdf")
+    return paths
+
+
+if __name__ == "__main__":
+    build_all({int(a) for a in sys.argv[1:]} or None)

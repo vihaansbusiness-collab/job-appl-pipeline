@@ -3,7 +3,7 @@ Reuses the template/builder from professional resumes/build_ai_resume.py."""
 import sys
 from pipeline.config import output_dir
 from pipeline.resume import technical as B
-B.OUTDIR = output_dir("remote_tech")
+BATCH = "remote_tech"
 
 # ---------- shared building blocks (all claims verified against his code) ----------
 S = {
@@ -424,11 +424,24 @@ JOBS = {
              "engineering, Python; reliable async availability of 10+ hours a week.")]),
 }
 
-if __name__ == "__main__":
-    only = {int(a) for a in sys.argv[1:]}
+def build_all(only=None):
+    """Render every job in JOBS (or just the numbers in `only`). Returns the file paths.
+
+    The output folder is set here rather than at import time: the template module is
+    shared between batches, so an import-time setting would be overwritten by whichever
+    batch was imported last.
+    """
+    B.OUTDIR = output_dir(BATCH)
+    paths = []
     for n, v in JOBS.items():
         if only and n not in only:
             continue
         B.build(f"{n}.pdf", v["summary"], v["systems"], v["skills"],
                 v.get("systems_title", "TECHNICAL PROJECTS"), v.get("exp"),
                 v.get("pre_exp"), v.get("post_exp"))
+        paths.append(B.OUTDIR + f"{n}.pdf")
+    return paths
+
+
+if __name__ == "__main__":
+    build_all({int(a) for a in sys.argv[1:]} or None)

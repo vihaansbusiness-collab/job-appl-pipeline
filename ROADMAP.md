@@ -3,12 +3,11 @@
 Where this project is going, roughly in order. Earlier items make later ones easier.
 
 ## 1. Tests
-There are none yet, and everything below is safer with them.
-- Every variant renders and stays on one page (`pytest` over all batches).
-- `find_jobs.flags()` against a set of saved job descriptions with known answers
-  (bachelor's required vs. preferred, "1+ years" vs. "1+ years preferred", location limits).
-- Form helpers against saved HTML snapshots of Lever / Ashby / Rippling pages, so a site
-  redesign shows up as a failing test instead of a silent bad application.
+- [x] Every batch renders and every resume stays on one page.
+- [x] `find_jobs.flags()` against real posting wording (required vs. preferred, ranges,
+      negations, location limits, commission-only).
+- [ ] Form helpers against saved HTML snapshots of Lever / Ashby / Rippling pages, so a site
+      redesign shows up as a failing test instead of a silent bad application.
 
 ## 2. Application database
 Replace the loose JSON files and the Excel tracker with SQLite.

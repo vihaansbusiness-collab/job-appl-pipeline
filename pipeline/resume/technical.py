@@ -12,7 +12,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 from pipeline.config import PROFILE, contact_line, output_dir
 
-OUTDIR = output_dir("technical")
+OUTDIR = None  # set by whoever renders (build_all or a variants module)
 DARK = HexColor("#000000")
 styles = getSampleStyleSheet()
 
@@ -372,7 +372,19 @@ VARIANTS["Vihaan_Sheth_Professional_Criteria.pdf"] = dict(
          "written communication."),
     ])
 
-if __name__ == "__main__":
+def build_all(only=None):
+    """Render the named technical variants into output/technical/. Returns the file paths."""
+    global OUTDIR
+    OUTDIR = output_dir("technical")
+    paths = []
     for fn, v in VARIANTS.items():
+        if only and fn not in only:
+            continue
         build(fn, v["summary"], v["systems"], v["skills_lines"],
               v.get("systems_title", "SELECTED SYSTEMS"), v.get("exp"))
+        paths.append(OUTDIR + fn)
+    return paths
+
+
+if __name__ == "__main__":
+    build_all()

@@ -9,7 +9,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 from pipeline.config import PROFILE, contact_line, output_dir
 
-OUTDIR = output_dir("professional")
+OUTDIR = None  # set by build_all
 DARK = HexColor("#000000")
 styles = getSampleStyleSheet()
 
@@ -178,8 +178,10 @@ SKILLS_SALES = [
      "and non-standard hours; 21+."),
 ]
 
-build("Vihaan_Sheth_Professional.pdf", SUMMARY_BASE, SKILLS_BASE)
-build("Vihaan_Sheth_Professional_Sales.pdf", SUMMARY_SALES, SKILLS_SALES)
+BASE_VARIANTS = {
+    "Vihaan_Sheth_Professional.pdf": (SUMMARY_BASE, SKILLS_BASE),
+    "Vihaan_Sheth_Professional_Sales.pdf": (SUMMARY_SALES, SKILLS_SALES),
+}
 
 # ---- Per-dealership tailored sales resumes (ATS-tuned to each JD) ----
 DEALERS = {
@@ -247,5 +249,20 @@ DEALERS = {
      ("Personal", "goal- and income-motivated, self-driven, adaptable schedule; "
       "valid driver's license and reliable transportation.")]),
 }
-for fn, (summ, sk) in DEALERS.items():
-    build(fn, summ, sk)
+
+
+def build_all(only=None):
+    """Render the base and per-dealership variants into output/professional/."""
+    global OUTDIR
+    OUTDIR = output_dir("professional")
+    paths = []
+    for fn, (summ, sk) in {**BASE_VARIANTS, **DEALERS}.items():
+        if only and fn not in only:
+            continue
+        build(fn, summ, sk)
+        paths.append(OUTDIR + fn)
+    return paths
+
+
+if __name__ == "__main__":
+    build_all()

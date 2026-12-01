@@ -2,11 +2,13 @@
 Invisible, Respondent). Uses the technical track in professional resumes/build_ai_resume.py."""
 from pipeline.config import PROFILE, output_dir
 from pipeline.resume import technical as A
-A.OUTDIR = output_dir("ai_training")
+BATCH = "ai_training"
 
 S = {s[0]: s for s in A.SYSTEMS_CORE}
 
-if __name__ == "__main__":
+def build_all(only=None):
+    """Render the single AI-training resume. Returns the file path in a list."""
+    A.OUTDIR = output_dir(BATCH)
     A.build(
         "Vihaan_Sheth_Resume.pdf",
         summary=(
@@ -46,3 +48,8 @@ if __name__ == "__main__":
             ("Blinn College", "Online", "Business Administration Coursework", "Current"),
         ],
         email=PROFILE.get("ai_training_email"))
+    return [A.OUTDIR + "Vihaan_Sheth_Resume.pdf"]
+
+
+if __name__ == "__main__":
+    build_all()
