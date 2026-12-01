@@ -1,4 +1,4 @@
-# job-app-pipeline
+# job-appl-pipeline
 
 A personal pipeline for running a job search: it finds openings, screens them against
 what I actually qualify for, generates a one-page resume tailored to each posting,
